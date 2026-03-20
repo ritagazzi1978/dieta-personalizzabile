@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dieta Personalizzabile</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      color: #333;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      background: linear-gradient(90deg, #43a047, #66bb6a);
+      color: white;
+      padding: 30px 20px;
+      border-radius: 16px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 15px rgba(67,160,71,0.3);
+    }
+    header h1 { font-size: 2.2em; margin-bottom: 8px; }
+    header p { font-size: 1em; opacity: 0.9; }
+    .info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: white;
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      align-items: center;
+    }
+    .info-bar label { font-weight: 600; font-size: 0.9em; color: #555; }
+    .info-bar input {
+      border: 1.5px solid #c8e6c9;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.9em;
+      background: #f9fbe7;
+      transition: border-color 0.2s;
+    }
+    .info-bar input:focus { outline: none; border-color: #43a047; }
+    .calorie-total {
+      margin-left: auto;
+      background: #e8f5e9;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      color: #2e7d32;
+      font-size: 1.1em;
+    }
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .day-card {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .day-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+    .day-header {
+      background: linear-gradient(90deg, #43a047, #81c784);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .day-header h2 { font-size: 1.1em; font-weight: 700; }
+    .day-kcal { font-size: 0.85em; opacity: 0.9; }
+    .meal-list { padding: 14px 16px; }
+    .meal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f4f0;
+    }
+    .meal-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .meal-icon { font-size: 1.3em; flex-shrink: 0; margin-top: 2px; }
+    .meal-info { flex: 1; }
+    .meal-label { font-size: 0.7em; font-weight: 700; color: #43a047; text-transform: uppercase; letter-spacing: 0.5px; }
+    .meal-input {
+      width: 100%;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85em;
+      margin-top: 3px;
+      resize: vertical;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+    .meal-input:focus { outline: none; border-color: #66bb6a; background: white; }
+    .meal-kcal-input {
+      width: 80px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.8em;
+      margin-top: 3px;
+      text-align: center;
+      background: #fafafa;
+    }
+    .meal-kcal-input:focus { outline: none; border-color: #66bb6a; }
+    .notes-section {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      padding: 18px 20px;
+      margin-top: 24px;
+    }
+    .notes-section h3 { color: #43a047; margin-bottom: 10px; font-size: 1.1em; }
+    .notes-section textarea {
+      width: 100%;
+      border: 1.5px solid #c8e6c9;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.9em;
+      font-family: inherit;
+      min-height: 90px;
+      resize: vertical;
+      background: #f9fbe7;
+      transition: border-color 0.2s;
+    }
+    .notes-section textarea:focus { outline: none; border-color: #43a047; }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+      justify-content: center;
+    }
+    .btn {
+      padding: 11px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-save { background: linear-gradient(90deg, #43a047, #66bb6a); color: white; }
+    .btn-save:hover { background: linear-gradient(90deg, #388e3c, #57a05a); transform: translateY(-2px); }
+    .btn-reset { background: #ffebee; color: #c62828; }
+    .btn-reset:hover { background: #ffcdd2; transform: translateY(-2px); }
+    .btn-print { background: #e3f2fd; color: #1565c0; }
+    .btn-print:hover { background: #bbdefb; transform: translateY(-2px); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      background: white; padding: 14px 18px;
+      border-radius: 12px; margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      font-size: 0.82em;
+    }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    footer {
+      text-align: center; margin-top: 30px;
+      font-size: 0.8em; color: #9e9e9e;
+    }
+    @media print {
+      .actions, .info-bar input, .meal-input, .meal-kcal-input,
+      .notes-section textarea { background: white !important; }
+      .btn { display: none; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>&#x1F957; La Mia Dieta Settimanale</h1>
+  <p>Personalizza i tuoi pasti giorno per giorno</p>
+</header>
+<div class="info-bar">
+  <label>&#x1F464; Nome: <input type="text" id="nome" placeholder="Il tuo nome" /></label>
+  <label>&#x1F4C5; Settimana dal: <input type="date" id="settimana" /></label>
+  <label>&#x2696;&#xFE0F; Peso attuale: <input type="number" id="peso" placeholder="kg" style="width:70px" /></label>
+  <label>&#x1F3AF; Kcal obiettivo/giorno: <input type="number" id="kcal-target" placeholder="es. 1800" style="width:90px" oninput="aggiornaTarget()" /></label>
+  <div class="calorie-total" id="totale-settimana">Totale settimana: 0 kcal</div>
+</div>
+<div class="legend">
+  <strong>Legenda:</strong>
+  <span>&#x2600;&#xFE0F; Colazione</span>
+  <span>&#x1F96A; Spuntino mattina</span>
+  <span>&#x1F37D;&#xFE0F; Pranzo</span>
+  <span>&#x1F34E; Spuntino pomeriggio</span>
+  <span>&#x1F319; Cena</span>
+  <span>&mdash; Kcal del pasto</span>
+</div>
+<div class="week-grid" id="week-grid"></div>
+<div class="notes-section">
+  <h3>&#x1F4DD; Note e obiettivi personali</h3>
+  <textarea id="note-personali" placeholder="Scrivi qui le tue note: intolleranze, obiettivi, integratori, idratazione giornaliera..."></textarea>
+</div>
+<div class="actions">
+  <button class="btn btn-save" onclick="salvaDieta()">&#x1F4BE; Salva dieta</button>
+  <button class="btn btn-reset" onclick="resetDieta()">&#x1F5D1;&#xFE0F; Azzera tutto</button>
+  <button class="btn btn-print" onclick="window.print()">&#x1F5A8;&#xFE0F; Stampa / PDF</button>
+</div>
+<footer>
+  <p>&#x1F331; Dieta personalizzabile &mdash; Ultimo salvataggio: <span id="ultimo-salvataggio">mai</span></p>
+</footer>
+<script>
+  var giorni = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'];
+  var pasti = [
+    { id: 'colazione', icon: '&#x2600;', label: 'Colazione' },
+    { id: 'spuntino_mattina', icon: '&#x1F96A;', label: 'Spuntino mattina' },
+    { id: 'pranzo', icon: '&#x1F37D;', label: 'Pranzo' },
+    { id: 'spuntino_pomeriggio', icon: '&#x1F34E;', label: 'Spuntino pomeriggio' },
+    { id: 'cena', icon: '&#x1F319;', label: 'Cena' }
+  ];
+  function buildGrid() {
+    var grid = document.getElementById('week-grid');
+    grid.innerHTML = '';
+    giorni.forEach(function(giorno, gi) {
+      var card = document.createElement('div');
+      card.className = 'day-card';
+      var html = '<div class="day-header"><h2>' + giorno + '</h2><span class="day-kcal" id="kcal-giorno-' + gi + '">0 kcal</span></div><div class="meal-list">';
+      pasti.forEach(function(p) {
+        html += '<div class="meal-item"><span class="meal-icon">' + p.icon + '</span><div class="meal-info"><div class="meal-label">' + p.label + '</div><textarea class="meal-input" id="' + p.id + '_' + gi + '" rows="2" placeholder="Inserisci alimenti..." oninput="aggiornaKcal()"></textarea></div><input class="meal-kcal-input" type="number" id="kcal_' + p.id + '_' + gi + '" placeholder="kcal" min="0" oninput="aggiornaKcal()" /></div>';
+      });
+      html += '</div>';
+      card.innerHTML = html;
+      grid.appendChild(card);
+    });
+  }
+  function aggiornaKcal() {
+    var totaleSettimana = 0;
+    giorni.forEach(function(g, gi) {
+      var totaleGiorno = 0;
+      pasti.forEach(function(p) {
+        var val = parseInt(document.getElementById('kcal_' + p.id + '_' + gi).value) || 0;
+        totaleGiorno += val;
+      });
+      document.getElementById('kcal-giorno-' + gi).textContent = totaleGiorno + ' kcal';
+      totaleSettimana += totaleGiorno;
+    });
+    var target = parseInt(document.getElementById('kcal-target').value) || 0;
+    var el = document.getElementById('totale-settimana');
+    el.textContent = 'Totale settimana: ' + totaleSettimana + ' kcal';
+    if (target > 0) {
+      var diff = totaleSettimana - target * 7;
+      el.textContent += diff > 0 ? ' (sopra di +' + diff + ')' : ' (sotto di ' + diff + ')';
+    }
+  }
+  function aggiornaTarget() { aggiornaKcal(); }
+  function salvaDieta() {
+    var dati = {
+      nome: document.getElementById('nome').value,
+      settimana: document.getElementById('settimana').value,
+      peso: document.getElementById('peso').value,
+      kcalTarget: document.getElementById('kcal-target').value,
+      note: document.getElementById('note-personali').value,
+      pasti: {}
+    };
+    giorni.forEach(function(g, gi) {
+      pasti.forEach(function(p) {
+        dati.pasti[p.id + '_' + gi] = document.getElementById(p.id + '_' + gi).value;
+        dati.pasti['kcal_' + p.id + '_' + gi] = document.getElementById('kcal_' + p.id + '_' + gi).value;
+      });
+    });
+    localStorage.setItem('mia_dieta', JSON.stringify(dati));
+    document.getElementById('ultimo-salvataggio').textContent = new Date().toLocaleString('it-IT');
+    alert('Dieta salvata con successo!');
+  }
+  function caricaDieta() {
+    var raw = localStorage.getItem('mia_dieta');
+    if (!raw) return;
+    var dati = JSON.parse(raw);
+    if (dati.nome) document.getElementById('nome').value = dati.nome;
+    if (dati.settimana) document.getElementById('settimana').value = dati.settimana;
+    if (dati.peso) document.getElementById('peso').value = dati.peso;
+    if (dati.kcalTarget) document.getElementById('kcal-target').value = dati.kcalTarget;
+    if (dati.note) document.getElementById('note-personali').value = dati.note;
+    if (dati.pasti) {
+      giorni.forEach(function(g, gi) {
+        pasti.forEach(function(p) {
+          var el = document.getElementById(p.id + '_' + gi);
+          if (el) el.value = dati.pasti[p.id + '_' + gi] || '';
+          var kel = document.getElementById('kcal_' + p.id + '_' + gi);
+          if (kel) kel.value = dati.pasti['kcal_' + p.id + '_' + gi] || '';
+        });
+      });
+    }
+    aggiornaKcal();
+  }
+  function resetDieta() {
+    if (!confirm('Vuoi davvero azzerare tutta la dieta?')) return;
+    localStorage.removeItem('mia_dieta');
+    document.getElementById('nome').value = '';
+    document.getElementById('settimana').value = '';
+    document.getElementById('peso').value = '';
+    document.getElementById('kcal-target').value = '';
+    document.getElementById('note-personali').value = '';
+    giorni.forEach(function(g, gi) {
+      pasti.forEach(function(p) {
+        document.getElementById(p.id + '_' + gi).value = '';
+        document.getElementById('kcal_' + p.id + '_' + gi).value = '';
+      });
+    });
+    aggiornaKcal();
+    alert('Dieta azzerata.');
+  }
+  buildGrid();
+  caricaDieta();
+</script>
+</body>
+</html>
